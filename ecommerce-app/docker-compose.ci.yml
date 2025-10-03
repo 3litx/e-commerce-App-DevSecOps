@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/ecommerce_test
+      - FLASK_ENV=testing
+    depends_on:
+      - postgres
+  
+  postgres:
+    image: postgres:13-alpine
+    environment:
+      - POSTGRES_DB=ecommerce_test
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+  
+  zapproxy:
+    image: owasp/zap2docker-stable
+    ports:
+      - "8080:8080"
+    command: [
+      "zap.sh", "-daemon",
+      "-host", "0.0.0.0",
+      "-port", "8080",
+      "-config", "api.disablekey=true",
+      "-config", "api.addrs.addr.name=.*",
+      "-config", "api.addrs.addr.regex=true"
+    ]

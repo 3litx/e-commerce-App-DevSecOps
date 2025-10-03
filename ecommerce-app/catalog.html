@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Products - E-Commerce{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>Categories</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{{ url_for('catalog') }}" class="list-group-item list-group-item-action {% if not request.args.get('category') %}active{% endif %}">
+                        All Categories
+                    </a>
+                    {% for category in categories %}
+                    <a href="{{ url_for('catalog', category=category) }}" class="list-group-item list-group-item-action {% if request.args.get('category') == category %}active{% endif %}">
+                        {{ category }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="row mb-3">
+            <div class="col">
+                <form method="GET" class="d-flex">
+                    <input type="text" name="search" class="form-control me-2" placeholder="Search products..." value="{{ request.args.get('search', '') }}">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="row">
+            {% for product in products.items %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100">
+                    <img src="{{ product.image_url or 'https://via.placeholder.com/300' }}" class="card-img-top" alt="{{ product.name }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text">{{ product.description[:100] }}...</p>
+                        <p class="h5 text-primary">${{ "%.2f"|format(product.price) }}</p>
+                        <p class="text-muted">Stock: {{ product.stock_quantity }}</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-info btn-sm">View Details</a>
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if products.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% for page_num in products.iter_pages() %}
+                <li class="page-item {% if page_num == products.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('catalog', page=page_num, category=request.args.get('category'), search=request.args.get('search')) }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
